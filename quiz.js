@@ -21,6 +21,9 @@
   const HQ_PHONE = "044-049888";
   const REDUCE = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const REPS = typeof salesReps !== "undefined" ? salesReps : [];
+  const LOG_ENDPOINT = typeof BOARD_ENDPOINT !== "undefined" && BOARD_ENDPOINT ? BOARD_ENDPOINT : "";
+  const LOG_KEY = "eaksaha-carmatch-log";
+  let logId = null, lastLog = "", logTimer = null;
   const ROOMS = typeof showrooms !== "undefined" ? showrooms : [];
 
   // ---------- language: the page shows one language at a time ----------
@@ -49,7 +52,8 @@
     const price = prices.length ? Math.min.apply(null, prices) : null;
     const name = m.name;
     cars.push({
-      id: key + "|" + name, key: key, brand: brands[key].name, name: name, type: m.type || "", fuelLabel: m.fuel || "",
+      id: key + "|" + name, key: key, brand: brands[key].name, name: name,
+      full: name.toUpperCase().indexOf(brands[key].name.toUpperCase()) === 0 ? name : brands[key].name + " " + name, type: m.type || "", fuelLabel: m.fuel || "",
       image: m.image || "", fit: m.imageFit === "cover", seats: m.seats || 5, price: price, body: body, fuel: fuel,
       perf: /performance|roadster|raptor|3\.0t/i.test(type + " " + name),
       premium: /premium|luxury/i.test(type) || key === "avatr" || (price || 0) >= 1450000,
@@ -126,6 +130,7 @@
   const BUDGET_MIN = 300000, BUDGET_MAX = 2500000;
   let S;
   function reset() {
+    logId = null;
     S = { phase: "intro", step: 0, answers: { budget: 900000, pri: [] }, results: [], deck: [], liked: [], passed: [], room: "", pi: 0, loc: null, geoErr: "", form: { name: "", phone: "", lineId: "", contactBy: "Phone", consent: false }, sent: null };
   }
   reset();
@@ -364,7 +369,7 @@
   // ---------- results: Hinge-style car profiles ----------
   const INSIGHTS = typeof carInsights !== "undefined" ? carInsights : {};
   function carImg(c, cls) {
-    return c.image ? '<img class="' + cls + (c.fit ? " fill" : "") + '" src="' + esc(c.image) + '" alt="' + esc(c.brand + " " + c.name) + '" loading="lazy">'
+    return c.image ? '<img class="' + cls + (c.fit ? " fill" : "") + '" src="' + esc(c.image) + '" alt="' + esc(c.full) + '" loading="lazy">'
       : '<div class="' + cls + ' nophoto"><img src="' + logoOf(c.key) + '" alt="' + esc(c.brand) + '"><span>' + esc(c.name) + "</span></div>";
   }
   function priceText(c) { return c.price ? t("from ", "เริ่มต้น ") + baht(c.price) : t("Price: ask our team", "สอบถามราคา"); }
@@ -430,7 +435,7 @@
     const liked = S.liked.map(byId).filter(Boolean);
     app.innerHTML =
       '<section class="cm-res-head"><p class="cm-eyebrow">💘 ' + t("Your top match", "รถที่แมตช์กับคุณที่สุด") + '</p><h1 tabindex="-1" data-focus>' +
-        (nick ? t(esc(nick) + ", meet the " + esc(c.name), "คุณ" + esc(nick) + " นี่คือ " + esc(c.name)) : t("Meet the " + esc(c.brand + " " + c.name), "นี่คือ " + esc(c.brand + " " + c.name))) + "</h1></section>" +
+        (nick ? t(esc(nick) + ", meet the " + esc(c.name), "คุณ" + esc(nick) + " นี่คือ " + esc(c.name)) : t("Meet the " + esc(c.full), "นี่คือ " + esc(c.full))) + "</h1></section>" +
       profileHtml(top, true) +
 
       (others.length ? '<section class="cm-more"><h2>' + t("Your other matches", "รถที่แมตช์กับคุณอีก") + '</h2><p class="cm-hint">' + t("Have a look, then ♥ the ones you like or ✕ to see the next.", "ดูโปรไฟล์ แล้วกด ♥ คันที่ชอบ หรือ ✕ เพื่อดูคันถัดไป") + "</p>" +
@@ -440,11 +445,11 @@
         "</section>" : "") +
 
       '<section class="cm-all"><h2>' + t("All your matches", "รถที่แมตช์ทั้งหมด") + "</h2><ol>" + S.results.map((r, i) =>
-        '<li><button type="button" data-open="' + i + '"><span class="n">' + (i + 1) + "</span>" + carImg(r.car, "cm-allimg") + '<span class="t"><b>' + esc(r.car.brand + " " + r.car.name) + "</b><small>" + esc(T(BODY[r.car.body]) + " • " + T(FUEL[r.car.fuel]) + " • " + priceText(r.car)) + '</small></span><span class="p">' + r.pct + "%" +
+        '<li><button type="button" data-open="' + i + '"><span class="n">' + (i + 1) + "</span>" + carImg(r.car, "cm-allimg") + '<span class="t"><b>' + esc(r.car.full) + "</b><small>" + esc(T(BODY[r.car.body]) + " • " + T(FUEL[r.car.fuel]) + " • " + priceText(r.car)) + '</small></span><span class="p">' + r.pct + "%" +
           (S.liked.indexOf(r.car.id) !== -1 ? ' <i aria-label="' + t("liked", "ถูกใจแล้ว") + '">♥</i>' : "") + "</span></button></li>").join("") + "</ol></section>" +
 
       '<section class="cm-short"><h2>♥ ' + t("Your shortlist", "รถที่คุณถูกใจ") + " (" + liked.length + ")</h2>" +
-        '<div class="cm-shortlist">' + liked.map(r => '<div class="cm-mini">' + carImg(r.car, "cm-miniimg") + '<div><b>' + esc(r.car.brand + " " + r.car.name) + "</b><span>" + priceText(r.car) + " • " + r.pct + "%</span>" +
+        '<div class="cm-shortlist">' + liked.map(r => '<div class="cm-mini">' + carImg(r.car, "cm-miniimg") + '<div><b>' + esc(r.car.full) + "</b><span>" + priceText(r.car) + " • " + r.pct + "%</span>" +
           '<a href="' + testDriveLink(r.car) + '">' + t("Test drive →", "ทดลองขับ →") + '</a></div><button type="button" class="cm-x" data-unlike="' + esc(r.car.id) + '" aria-label="' + t("Remove", "ลบ") + '">×</button></div>').join("") + "</div></section>" +
 
       matchmaker(liked) +
@@ -472,6 +477,7 @@
     app.querySelector("#cm-restart").onclick = () => { reset(); render(); window.scrollTo(0, 0); };
     app.querySelector("#cm-edit").onclick = () => { S.phase = "quiz"; S.step = 0; render(); window.scrollTo(0, 0); };
     bindMatchmaker(liked);
+    logVisit();
   }
   // redraw without jumping to the top (optionally scroll to a section)
   function renderResultsKeep(sel) {
@@ -603,7 +609,7 @@
     const ref = "CM-" + String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "-" + Math.floor(1000 + Math.random() * 9000);
     const lead = {
       ref: ref, brandKey: brandKey, brand: brands[brandKey] ? brands[brandKey].name : brandKey,
-      model: cars.map(c => c.brand + " " + c.name).join(", ").slice(0, 300),
+      model: cars.map(c => c.full).join(", ").slice(0, 300),
       branch: room ? room.name : "", date: "", time: "Any time",
       name: f.name.trim(), phone: phone, lineId: f.lineId.trim(), contactBy: f.contactBy,
       note: ("Car Match quiz. Area: " + (S.loc ? (S.loc.prov || "GPS location") : "not given") + " | riders: " + (a.riders || "-") + ", budget: " + (a.budget === "any" ? "not sure" : a.budget) + ", weekend: " + (a.life || "-") +
@@ -620,6 +626,38 @@
     fetch(CRM_ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(lead) })
       .then(() => { S.sent = { ref: ref, title: t("Sent! A sales rep will contact you soon.", "ส่งแล้ว! พนักงานขายจะติดต่อกลับเร็วๆ นี้"), text: (typeof CRM_REPLY_TIME_EN !== "undefined" ? t(CRM_REPLY_TIME_EN, CRM_REPLY_TIME_TH) : "") }; renderResultsKeep(".cm-mm"); })
       .catch(() => { btn.disabled = false; btn.textContent = t("Try again", "ลองอีกครั้ง"); err.textContent = t("Couldn't send. Please check your internet, or call / LINE us.", "ส่งไม่สำเร็จ กรุณาลองใหม่ หรือโทร / LINE หาเรา"); err.hidden = false; });
+  }
+
+  // ---------- anonymous visit record for the staff board (admin.html → Car Match) ----------
+  // No names or phone numbers: those only go to the CRM when the customer asks for a call.
+  function logVisit() {
+    if (!S.results.length) return;
+    if (!logId) { logId = "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.startedAt = new Date().toISOString(); }
+    const a = S.answers;
+    const rec = {
+      at: S.startedAt, riders: a.riders || "", budget: a.budget === "any" ? "any" : String(a.budget || ""), life: a.life || "", distance: a.distance || "",
+      charge: a.charge || "", ev: a.ev || "", vibe: a.vibe || "", pri: (a.pri || []).join(","), carry: a.carry || "",
+      top: S.results[0].car.id, matches: S.results.slice(0, 5).map(r => r.car.id).join(","), liked: S.liked.join(","),
+      area: S.loc ? (S.loc.prov || "GPS") : "", lead: S.sent ? "yes" : "no", kiosk: KIOSK ? "yes" : "no", lang: lang()
+    };
+    const sig = JSON.stringify(rec);
+    if (sig === lastLog) return;
+    lastLog = sig;
+    clearTimeout(logTimer);
+    logTimer = setTimeout(() => {
+      if (LOG_ENDPOINT) {
+        fetch(LOG_ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "set", col: "matches", id: logId, data: rec }) }).catch(() => {});
+      } else {
+        // demo mode: keep it in this browser, so the staff board on the same device can show it
+        try {
+          const list = JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
+          const i = list.findIndex(x => x.id === logId);
+          const row = Object.assign({ id: logId }, rec);
+          if (i === -1) list.push(row); else list[i] = row;
+          localStorage.setItem(LOG_KEY, JSON.stringify(list.slice(-1500)));
+        } catch (e) { /* private mode: nothing saved */ }
+      }
+    }, 700);
   }
 
   // ---------- language switch & showroom tablet ----------

@@ -585,6 +585,31 @@ h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
 .b2-row span { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
 .rate-pair { display: grid; grid-template-columns: minmax(0, 0.7fr) auto minmax(0, 1fr); gap: 6px; align-items: center; }
 .rate-pair span { font-size: 0.85rem; color: var(--muted); }
+
+/* Car Match stats */
+.m-period { display: inline-flex; gap: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.m-period button { border: none; background: none; border-radius: 999px; padding: 6px 12px; font-size: .8rem; font-weight: 600; color: var(--muted); min-height: 34px; }
+.m-period button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.mbars { display: grid; gap: 8px; }
+.mbar { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: .82rem; }
+.mbar .l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mbar .t { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.mbar .t i { display: block; height: 100%; border-radius: 999px; }
+.mbar b { font-variant-numeric: tabular-nums; min-width: 22px; text-align: right; }
+.mtop { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.mtop li { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: center; font-size: .85rem; }
+.mtop .n { font-weight: 800; color: var(--muted); text-align: center; }
+.mtop b { display: block; margin-bottom: 4px; }
+.mtrack { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 3px; }
+.mtrack i { display: block; height: 100%; border-radius: 999px; }
+.mtop .v { font-size: .75rem; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; line-height: 1.5; }
+.m-sub { font-size: 1rem; margin: 6px 0 10px; }
+.m-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 14px; margin-bottom: 14px; }
+.m-recent { margin-bottom: 24px; }
+.m-table { overflow-x: auto; }
+.m-table table { width: 100%; border-collapse: collapse; font-size: .82rem; min-width: 560px; }
+.m-table th, .m-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.m-table th { color: var(--muted); font-weight: 600; font-size: .75rem; }
 </style>
 </head>
 <body>
@@ -607,6 +632,7 @@ h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
     <button class="tab side-item" data-view="calendar" id="tab-calendar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 6h14v14H5zM5 10h14M9 3v4m6-4v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Calendar · ปฏิทิน</span></button>
     <button class="tab side-item" data-view="team" id="tab-team"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-6 9a6 6 0 0 1 12 0m2-9a3 3 0 1 0-1-5.8M21 20a6 6 0 0 0-4-5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Team · ทีม</span></button>
     <button class="tab side-item" data-view="claims" id="tab-claims"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Admin claims · เคลม OEM</span><span class="n" id="claims-n" title="Claims that need attention"></span></button>
+    <button class="tab side-item" data-view="match" id="tab-match"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Car Match · สถิติหารถที่ใช่</span></button>
   </nav>
 </aside>
 <div class="side-scrim" id="side-scrim" hidden></div>
@@ -633,6 +659,8 @@ h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
 
 <!-- Shared board address (empty = demo mode). See BOARD-SETUP.md -->
 <script src="board-config.js"></script>
+<!-- car names for the Car Match stats -->
+<script src="brands-data.js"></script>
 <script>
 (function () {
   // ---------- constants ----------
@@ -673,7 +701,7 @@ h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
   // ---------- state ----------
   const state = {
     view: "board", projects: [], team: [], activities: [], claims: [], meId: null, canWrite: true,
-    calMode: "projects", calPerson: "", week: mondayOf(new Date()), claimFilter: "all", claimYear: "",
+    calMode: "projects", calPerson: "", week: mondayOf(new Date()), claimFilter: "all", claimYear: "", matches: [], matchDays: 30,
     month: firstOfMonth(new Date()), fBrand: "", fPerson: "", fWs: "", loaded: false
   };
   let db = null, user = null, profiles = {};
@@ -727,15 +755,18 @@ h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
     if (state.view === "team" && typing && state.loaded) { renderSummary(); return; }
     $("#new-project").disabled = !state.canWrite || !db;
     $("#new-project").textContent = state.view === "claims" ? "+ New claim" : (state.view === "calendar" && state.calMode === "activity" ? "+ Add activity" : "+ New project");
-    $("#summary").hidden = state.view === "claims";
-    $("#sections").hidden = state.view === "claims";
-    $("#pchips").hidden = state.view === "claims";
+    const noTeam = state.view === "claims" || state.view === "match";
+    $("#summary").hidden = noTeam;
+    $("#sections").hidden = noTeam;
+    $("#pchips").hidden = noTeam;
+    $("#new-project").hidden = state.view === "match";
     renderFilters();
     renderSidebar();
     renderSummary();
     if (!state.loaded) { $("#view").innerHTML = '<div class="empty"><h2>Loading the board…</h2><p>กำลังโหลดข้อมูล</p></div>'; return; }
     if (state.view === "calendar") renderCalendar();
     else if (state.view === "claims") renderClaims();
+    else if (state.view === "match") renderMatch();
     else if (state.view === "team") renderTeam();
     else if (state.view === "overview") renderOverview();
     else renderBoard();
@@ -1861,9 +1892,107 @@ h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
     } catch (err) { writeError(err); }
   }
 
+  // =====================================================================
+  // CAR MATCH STATS: every finished quiz on quiz.html (anonymous)
+  // Demo mode: visits made on this device. Shared mode: everyone's, from the Google Sheet.
+  // =====================================================================
+  const MATCH_LOG_KEY = "eaksaha-carmatch-log";
+  const M_RIDERS = { solo: "Just me · คนเดียว", duo: "Two people · สองคน", family: "Small family · ครอบครัวเล็ก", big: "6–7 people · 6–7 คน", crew: "Work & cargo · ใช้งาน ขนของ" };
+  const M_EV = { love: "Loves EVs · ชอบรถไฟฟ้า", mix: "Hybrid is good · ไฮบริดก็ดี", no: "Not yet · ยังไม่ใช่" };
+  const M_VIBE = { rugged: "Tough · แกร่ง", sleek: "Sleek · ทันสมัย", cute: "Cute · น่ารัก", premium: "Premium · หรูหรา", fast: "Fast · แรง" };
+  function budgetBucket(b) {
+    if (b === "any" || b === "" || b == null) return "Not sure · ยังไม่แน่ใจ";
+    const n = Number(b);
+    if (n <= 600000) return "Up to ฿600k · ไม่เกิน 6 แสน";
+    if (n <= 1000000) return "฿600k–1M · 6 แสน–1 ล้าน";
+    if (n <= 1500000) return "฿1–1.5M · 1–1.5 ล้าน";
+    return "Over ฿1.5M · เกิน 1.5 ล้าน";
+  }
+  function matchRows() {
+    let rows = SHARED ? state.matches : (() => { try { return JSON.parse(readLocal(MATCH_LOG_KEY) || "[]"); } catch (e) { return []; } })();
+    if (state.matchDays) { const from = Date.now() - state.matchDays * 864e5; rows = rows.filter(r => Date.parse(r.at || 0) >= from); }
+    return rows.slice().sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+  }
+  const carName = id => {
+    const p = String(id || "").split("|"); const b = typeof brands !== "undefined" && brands[p[0]];
+    const bn = (b && b.name) || (p[0] || "").toUpperCase(), n = p[1] || "";
+    return n.toUpperCase().indexOf(bn.toUpperCase()) === 0 ? n : bn + " " + n;      // "MG URBAN", not "MG MG URBAN"
+  };
+  const listOf = v => String(v || "").split(",").map(s => s.trim()).filter(Boolean);
+  function countBy(rows, fn) { const m = {}; rows.forEach(r => [].concat(fn(r)).filter(Boolean).forEach(v => { m[v] = (m[v] || 0) + 1; })); return Object.keys(m).map(k => [k, m[k]]).sort((a, b) => b[1] - a[1]); }
+  function barsHtml(pairs, max, color) {
+    if (!pairs.length) return '<p class="ov-empty">No answers yet.</p>';
+    max = max || Math.max(1, ...pairs.map(p => p[1]));
+    return '<div class="mbars">' + pairs.map(p => '<div class="mbar"><span class="l">' + esc(p[0]) + '</span><span class="t"><i style="width:' + Math.max(3, Math.round(p[1] / max * 100)) + "%;background:" + (color || "var(--accent)") + '"></i></span><b>' + p[1] + "</b></div>").join("") + "</div>";
+  }
+  function renderMatch() {
+    const rows = matchRows();
+    const period = '<div class="m-period" role="group" aria-label="Period">' + [[7, "7 days · 7 วัน"], [30, "30 days · 30 วัน"], [0, "All · ทั้งหมด"]].map(p =>
+      '<button type="button" data-days="' + p[0] + '" aria-pressed="' + (state.matchDays === p[0]) + '">' + p[1] + "</button>").join("") + "</div>";
+    const head = '<div class="cl-head"><h2>Car Match · สถิติหารถที่ใช่<small>Every finished questionnaire, anonymous: what people want and which cars they like. ' +
+      (SHARED ? "From everyone, everywhere." : "Demo mode: visits made on this device only. Connect the shared board to collect them from every phone.") + "</small></h2>" +
+      period + (rows.length ? '<button class="btn btn-ghost btn-small" id="m-csv">Download CSV</button>' : "") + '<a class="btn btn-ghost btn-small" href="quiz.html" target="_blank" rel="noopener">Open Car Match ↗</a></div>';
+    if (!rows.length) {
+      $("#view").innerHTML = head + '<div class="empty"><h2>No Car Match visits yet · ยังไม่มีข้อมูล</h2><p>When customers finish the Car Match questionnaire, their answers and the cars they liked show up here (no names or phone numbers). Try it yourself to see how it looks.</p>' +
+        '<div class="row"><a class="btn btn-primary" href="quiz.html" target="_blank" rel="noopener">Try Car Match ↗</a></div></div>';
+      bindMatch(rows); return;
+    }
+    const leads = rows.filter(r => r.lead === "yes").length;
+    const likes = rows.reduce((n, r) => n + listOf(r.liked).length, 0);
+    const kiosk = rows.filter(r => r.kiosk === "yes").length;
+    // popular models: liked ♥ counts most, being someone's top match counts too
+    const score = {};
+    rows.forEach(r => {
+      listOf(r.liked).forEach(id => { const s = score[id] || (score[id] = { liked: 0, top: 0 }); s.liked++; });
+      if (r.top) { const s = score[r.top] || (score[r.top] = { liked: 0, top: 0 }); s.top++; }
+    });
+    const models = Object.keys(score).map(id => ({ id: id, liked: score[id].liked, top: score[id].top })).sort((a, b) => (b.liked + b.top) - (a.liked + a.top) || b.liked - a.liked).slice(0, 10);
+    const maxM = Math.max(1, ...models.map(m => Math.max(m.liked, m.top)));
+    const brandOf = id => { const k = String(id).split("|")[0]; return (typeof brands !== "undefined" && brands[k] && brands[k].name) || k.toUpperCase(); };
+    const brandsCount = countBy(rows, r => [...new Set(listOf(r.liked).concat(r.top ? [r.top] : []).map(brandOf))]).slice(0, 8);
+    const areas = countBy(rows, r => r.area ? (r.area === "GPS" ? "Shared location · ใช้ GPS" : r.area) : "").slice(0, 8);
+    $("#view").innerHTML = head +
+      '<div class="kpis">' +
+        '<div class="kpi"><span>Questionnaires finished · ทำแบบสอบถาม</span><b>' + rows.length + "</b><small>" + kiosk + " on the showroom tablet</small></div>" +
+        '<div class="kpi good"><span>Asked for a sales rep · ขอให้ติดต่อกลับ</span><b>' + leads + "</b><small>" + Math.round(leads / rows.length * 100) + "% of visitors</small></div>" +
+        '<div class="kpi blue"><span>Cars liked ♥ · กดถูกใจ</span><b>' + likes + "</b><small>" + (likes / rows.length).toFixed(1) + " per visitor</small></div>" +
+        '<div class="kpi"><span>Most popular now · ยอดนิยม</span><b style="font-size:1.05rem">' + esc(models[0] ? carName(models[0].id) : "–") + "</b><small>" + (models[0] ? models[0].liked + " ♥ · " + models[0].top + " top matches" : "") + "</small></div>" +
+      "</div>" +
+      '<div class="cl-two"><section class="ov-panel"><h3>Most popular models · รุ่นยอดนิยม</h3><div class="keys"><span><em style="--c:var(--danger)"></em>♥ Liked</span><span><em style="--c:var(--accent)"></em>Top match</span></div>' +
+        '<ol class="mtop">' + models.map((m, i) => '<li><span class="n">' + (i + 1) + '</span><div><b>' + esc(carName(m.id)) + '</b><div class="mtrack"><i style="width:' + Math.max(2, m.liked / maxM * 100) + '%;background:var(--danger)"></i></div><div class="mtrack"><i style="width:' + Math.max(2, m.top / maxM * 100) + '%;background:var(--accent)"></i></div></div><span class="v">' + m.liked + " ♥<br>" + m.top + " top</span></li>").join("") + "</ol></section>" +
+        '<div style="display:grid;gap:14px;align-content:start"><section class="ov-panel"><h3>Popular brands · แบรนด์ที่สนใจ</h3>' + barsHtml(brandsCount) + "</section>" +
+          '<section class="ov-panel"><h3>Where they are · พื้นที่</h3>' + barsHtml(areas, 0, "var(--done)") + "</section></div></div>" +
+      '<h3 class="m-sub">What customers are looking for · ลูกค้ามองหาอะไร</h3>' +
+      '<div class="m-grid">' +
+        '<section class="ov-panel"><h3>Who rides · ใครนั่งด้วย</h3>' + barsHtml(countBy(rows, r => M_RIDERS[r.riders] || "")) + "</section>" +
+        '<section class="ov-panel"><h3>Budget · งบประมาณ</h3>' + barsHtml(countBy(rows, r => budgetBucket(r.budget))) + "</section>" +
+        '<section class="ov-panel"><h3>Electric cars? · รถไฟฟ้า</h3>' + barsHtml(countBy(rows, r => M_EV[r.ev] || "")) + "</section>" +
+        '<section class="ov-panel"><h3>Style · สไตล์</h3>' + barsHtml(countBy(rows, r => M_VIBE[r.vibe] || "")) + "</section>" +
+      "</div>" +
+      '<section class="ov-panel m-recent"><h3>Recent visitors · ล่าสุด</h3><div class="m-table"><table><thead><tr><th>When</th><th>Top match</th><th>Liked ♥</th><th>Area</th><th>Sales rep?</th></tr></thead><tbody>' +
+        rows.slice(0, 15).map(r => "<tr><td>" + esc(r.at ? new Date(r.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "") + "</td><td>" + esc(carName(r.top)) +
+          "</td><td>" + esc(listOf(r.liked).map(carName).join(", ")) + "</td><td>" + esc(r.area === "GPS" ? "GPS" : r.area || "–") + "</td><td>" + (r.lead === "yes" ? '<span class="pill" style="--c:var(--done)">Yes</span>' : "–") + "</td></tr>").join("") +
+      "</tbody></table></div></section>";
+    bindMatch(rows);
+  }
+  function bindMatch(rows) {
+    document.querySelectorAll("[data-days]").forEach(b => b.addEventListener("click", () => { state.matchDays = +b.dataset.days; render(); }));
+    const csv = $("#m-csv"); if (!csv) return;
+    csv.onclick = () => {
+      const cols = ["When", "Top match", "Top 5 matches", "Liked", "Area", "Asked for sales rep", "Showroom tablet", "Who rides", "Budget", "Weekend", "Per day", "Can charge", "Electric", "Style", "Matters most", "Carries big things"];
+      const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+      const out = rows.map(r => [r.at, carName(r.top), listOf(r.matches).map(carName).join(" / "), listOf(r.liked).map(carName).join(" / "), r.area, r.lead, r.kiosk, r.riders, r.budget, r.life, r.distance, r.charge, r.ev, r.vibe, r.pri, r.carry]);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["﻿" + [cols].concat(out).map(x => x.map(q).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+      a.download = "eaksaha-car-match-" + today() + ".csv";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    };
+  }
+
   // ---------- views & filters ----------
   function setView(v) {
-    state.view = ["overview", "board", "calendar", "team", "claims"].includes(v) ? v : "overview";
+    state.view = ["overview", "board", "calendar", "team", "claims", "match"].includes(v) ? v : "overview";
     closeSide();
     if (location.hash !== "#" + state.view) history.replaceState(null, "", "#" + state.view);
     render();
@@ -1877,7 +2006,7 @@ h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
   });
 
   // ---------- start ----------
-  state.view = ["overview", "board", "calendar", "team", "claims"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
+  state.view = ["overview", "board", "calendar", "team", "claims", "match"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
   state.calMode = readLocal("eaksaha-board-calmode") === "activity" ? "activity" : "projects";
   render();
 
@@ -1892,7 +2021,7 @@ h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
   function readLocal(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function writeLocal(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
 
-  const COLS = ["projects", "team", "activities", "claims"];
+  const COLS = ["projects", "team", "activities", "claims", "matches"];
   function loadStore() {
     let v = null;
     try { v = JSON.parse(readLocal(STORE_KEY)); } catch (e) { /* blocked storage */ }
@@ -1901,7 +2030,7 @@ h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
     return v;
   }
   let store = loadStore();
-  const listeners = { projects: [], team: [], activities: [], claims: [] };
+  const listeners = { projects: [], team: [], activities: [], claims: [], matches: [] };
   function persist() {
     if (!writeLocal(STORE_KEY, JSON.stringify(store)) && !SHARED) notice("This browser isn't saving data (private mode?). Changes will be lost when you close the page.", true);
   }
@@ -2070,6 +2199,12 @@ h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
     if (actEd && actEd.id && !state.activities.find(a => a.id === actEd.id)) { actEd = null; renderActEditor(); }
     render();
   });
+  db.collection("matches").onSnapshot(snap => {
+    state.matches = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    if (state.view === "match") render();
+  });
+  // demo mode: a Car Match finished in another tab of this browser shows up straight away
+  window.addEventListener("storage", e => { if (e.key === "eaksaha-carmatch-log" && state.view === "match") render(); });
   db.collection("claims").onSnapshot(snap => {
     state.claims = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
     if (claimEd && claimEd.id && !state.claims.find(c => c.id === claimEd.id)) { claimEd = null; renderClaimEditor(); }

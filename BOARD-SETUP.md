@@ -15,7 +15,7 @@ The data is kept in a Google Sheet owned by the company, so the manager can also
 2. Menu **Extensions → Apps Script**.
 3. Delete everything in the editor, paste the whole content of **crm/Board.gs**, then **Save** (💾).
 4. Choose **setup** in the function list at the top and press **Run**. Allow the permissions it asks for.
-   You now have the tabs **Settings**, **Projects**, **Team**, **Team calendar** (who is where) and **OEM claims**.
+   You now have the tabs **Settings**, **Projects**, **Team**, **Team calendar** (who is where), **OEM claims** and **Car Match** (every finished Car Match questionnaire).
 
 ## 2. Set the team passcode · ตั้งรหัสทีม
 In the **Settings** tab, type a passcode in cell **B1** (at least 6 letters/numbers) and share it only with the marketing team.
@@ -45,4 +45,5 @@ link `…/admin.html` with the team. Add it to your phone's home screen for one-
 - **Team calendar**: each person marks their days (in office, out shooting and where, event, meeting, work from home, leave). The manager sees the whole team's week, or one person's month.
 - **Admin claims**: upload a PO (PDF or photo) and the amount, date, PO number and brand are filled in. Check the numbers, choose the % the brand pays back (remembered per brand), save. The page shows what we used against what the OEMs pay back, with red (late), amber (soon) and green (on track). The PO file is read in the browser only; it is not uploaded anywhere.
 - **The team is ready-made**: Mama (GWM, FORD, LEPAS, GEELY), Noon (ESG, CHANGAN / DEEPAL, NISSAN, AVATR), Joseph (GAC AION, OMODA & JAECOO), plus one Offline marketing and one Admin claims person to rename on the Team page. New projects of a brand go to the person who looks after it.
+- **Car Match stats**: every finished Car Match questionnaire (quiz.html) is saved in the **Car Match** tab, anonymous (no names or phone numbers). The board's **Car Match** page shows the most popular models, brands, budgets and areas. The public page can only add visits; it can't read the board.
 - The passcode keeps casual visitors out. It is not bank-level security, so don't put passwords or customer ID numbers on the board.

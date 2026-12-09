@@ -14,9 +14,13 @@ var COLLECTIONS = {
   projects: ["id", "Updated", "Title", "Team", "Brand", "Status", "Due", "People", "data (do not edit)"],
   team: ["id", "Updated", "Name", "Team", "Role", "Responsible for", "data (do not edit)"],
   activities: ["id", "Updated", "Who", "What", "Date", "Until", "Where", "Note", "data (do not edit)"],
-  claims: ["id", "Updated", "What for", "Brand", "PO number", "Status", "We used (THB)", "OEM pays back (THB)", "Send docs by", "data (do not edit)"]
+  claims: ["id", "Updated", "What for", "Brand", "PO number", "Status", "We used (THB)", "OEM pays back (THB)", "Send docs by", "data (do not edit)"],
+  matches: ["id", "Updated", "When", "Top match", "Liked", "Area", "Who rides", "Budget", "Electric", "Style", "Asked for sales rep", "data (do not edit)"]
 };
-var TABS = { projects: "Projects", team: "Team", activities: "Team calendar", claims: "OEM claims" };
+var TABS = { projects: "Projects", team: "Team", activities: "Team calendar", claims: "OEM claims", matches: "Car Match" };
+// The public Car Match page (quiz.html) may ADD or UPDATE its own anonymous visit without the passcode.
+// It can never read, delete or touch anything else.
+var PUBLIC_WRITE = { matches: true };
 
 /* ------------------------------------------------------------------
  * RUN ONCE: builds the Projects, Team, Team calendar, OEM claims and Settings tabs
@@ -64,8 +68,9 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     var b = JSON.parse(e.postData.contents);
-    if (!passOk(b.key)) return reply({ ok: false, error: "passcode" });
     if (!COLLECTIONS[b.col]) return reply({ ok: false, error: "unknown collection" });
+    var publicWrite = PUBLIC_WRITE[b.col] && (b.action === "set" || b.action === "update");
+    if (!publicWrite && !passOk(b.key)) return reply({ ok: false, error: "passcode" });
     var id = String(b.id || "").replace(/[^A-Za-z0-9_\-]/g, "").slice(0, 60);
     if (!id) return reply({ ok: false, error: "missing id" });
 
@@ -85,7 +90,8 @@ function doPost(e) {
       data = old;
     }
     var json = JSON.stringify(data);
-    if (json.length > 45000) return reply({ ok: false, error: "too big" });   // one Sheets cell holds 50,000 characters
+    if (json.length > 45000) return reply({ ok: false, error: "too big" });
+    if (publicWrite && json.length > 3000) return reply({ ok: false, error: "too big" });   // a visit is small   // one Sheets cell holds 50,000 characters
 
     var values = rowValues(b.col, id, data, json);
     if (row) sh.getRange(row, 1, 1, values.length).setValues([values]);
@@ -138,6 +144,10 @@ function rowValues(col, id, d, json) {
   if (col === "activities") {
     var what = { office: "In office", shoot: "Out shooting", event: "Event / booth", meeting: "Meeting outside", wfh: "Work from home", leave: "Leave" };
     return [id, new Date(), personName(d.person), what[d.type] || safe(d.type), safe(d.date), safe(d.end), safe(d.location), safe(d.note), json];
+  }
+  if (col === "matches") {
+    var ev = { love: "Loves EVs", mix: "Hybrid", no: "Not yet" };
+    return [id, new Date(), safe(d.at), safe(d.top), safe(d.liked), safe(d.area), safe(d.riders), safe(d.budget), ev[d.ev] || safe(d.ev), safe(d.vibe), d.lead === "yes" ? "Yes" : "", json];
   }
   if (col === "claims") {
     var st = { todo: "To claim", claimed: "Claimed", received: "Money received", collecting: "To claim", submitted: "Claimed", approved: "Claimed", paid: "Money received", rejected: "Rejected" };
