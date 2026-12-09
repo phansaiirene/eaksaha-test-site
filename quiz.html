@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car Match | Eaksaha Group</title>
+  <meta name="description" content="Find the car that's right for you in 1 minute. หารถที่ใช่สำหรับคุณใน 1 นาที กับเอกสหกรุ๊ป">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="quiz.css">
+</head>
+<body class="cm-page">
+
+  <!-- ================= TOP MENU (same as other pages) ================= -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="logo"><img src="images/logos/eaksaha-logo.png" alt="Eaksaha Group · เอกสหกรุ๊ป" width="130" height="45"></a>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav-links">
+        <a href="index.html#brands">Brands</a>
+        <a href="quiz.html" aria-current="page">Car Match · หารถที่ใช่</a>
+        <a href="index.html#showrooms">Showrooms</a>
+        <a href="index.html#contact">Contact</a>
+        <a href="test-drive.html" class="btn btn-primary btn-small">Book a Test Drive</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="cm-main">
+    <!-- The quiz is drawn here by quiz.js -->
+    <div class="cm-app" id="cm-app">
+      <noscript><p>Please turn on JavaScript to use Car Match. · กรุณาเปิด JavaScript</p></noscript>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a href="index.html" class="logo"><img src="images/logos/eaksaha-logo-white.png" alt="Eaksaha Group · เอกสหกรุ๊ป" width="130" height="45"></a>
+      <nav class="footer-links">
+        <a href="index.html#brands">Brands</a>
+        <a href="index.html#showrooms">Showrooms</a>
+        <a href="index.html#contact">Contact</a>
+        <a href="admin.html" class="staff-link">Staff · ทีมงาน</a>
+      </nav>
+      <p class="copyright">© <span id="year">2026</span> บริษัท เอกสหกรุ๊ป จำกัด · Eaksaha Group Co., Ltd.</p>
+    </div>
+  </footer>
+
+  <script src="brands-data.js"></script>
+  <script src="showrooms-data.js"></script>
+  <script src="sales-reps.js"></script>
+  <script src="car-insights.js"></script>
+  <script src="crm-config.js"></script>
+  <script src="script.js"></script>
+  <script src="quiz.js"></script>
+  <!-- Thai / English switch -->
+  <script src="lang.js"></script>
+</body>
+</html>

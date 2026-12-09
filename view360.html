@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>360° Showroom | Eaksaha Group</title>
+  <meta name="description" content="Look around our cars from every angle, inside and out. ชมรถรอบคัน 360° ทั้งภายนอกและภายใน">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- 360° photo viewer (Pannellum) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.6/pannellum.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="view360.css">
+</head>
+<body class="v3-page">
+
+  <!-- ================= TOP MENU (same as other pages) ================= -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="logo"><img src="images/logos/eaksaha-logo.png" alt="Eaksaha Group · เอกสหกรุ๊ป" width="130" height="45"></a>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav-links">
+        <a href="index.html#brands">Brands</a>
+        <a href="quiz.html">Car Match · หารถที่ใช่</a>
+        <a href="index.html#showrooms">Showrooms</a>
+        <a href="index.html#contact">Contact</a>
+        <a href="test-drive.html" class="btn btn-primary btn-small">Book a Test Drive</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="v3-main">
+    <!-- Drawn by view360.js -->
+    <div class="v3-app" id="v3-app">
+      <noscript><p>Please turn on JavaScript to see the 360° showroom. · กรุณาเปิด JavaScript</p></noscript>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a href="index.html" class="logo"><img src="images/logos/eaksaha-logo-white.png" alt="Eaksaha Group · เอกสหกรุ๊ป" width="130" height="45"></a>
+      <nav class="footer-links">
+        <a href="index.html#brands">Brands</a>
+        <a href="index.html#showrooms">Showrooms</a>
+        <a href="index.html#contact">Contact</a>
+        <a href="admin.html" class="staff-link">Staff · ทีมงาน</a>
+      </nav>
+      <p class="copyright">© <span id="year">2026</span> บริษัท เอกสหกรุ๊ป จำกัด · Eaksaha Group Co., Ltd.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.6/pannellum.js"></script>
+  <script src="brands-data.js"></script>
+  <script src="showroom-360.js"></script>
+  <script src="script.js"></script>
+  <script src="view360.js"></script>
+  <!-- Thai / English switch -->
+  <script src="lang.js"></script>
+</body>
+</html>

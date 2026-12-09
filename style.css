@@ -4531,3 +4531,36 @@ a.brand-box:hover .brand-arrow {
   padding: 0;
   filter: none;
 }
+
+/* =====================================================================
+   HOME PAGE: Car Match card (first quiz question, right in the hero)
+   ===================================================================== */
+.match-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 18px;
+  box-shadow: 0 24px 50px -30px rgba(15, 27, 51, 0.5);
+  max-width: 520px;
+  position: relative;
+}
+.match-head { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+.match-heart {
+  width: 48px; height: 48px; border-radius: 50%; background: #ffe4ea; display: grid; place-items: center; font-size: 1.5rem; flex: 0 0 auto;
+}
+.match-title { margin: 0; font-size: 0.8rem; font-weight: 700; color: #e63558; letter-spacing: 0.02em; }
+.match-q { margin: 2px 0 0; font-size: 1.05rem; font-weight: 700; color: var(--ink); line-height: 1.35; }
+.match-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.match-opts a {
+  display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; border: 2px solid var(--line);
+  background: #fff; color: var(--ink); font-weight: 600; font-size: 0.9rem; text-decoration: none; min-height: 44px;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+.match-opts a:hover, .match-opts a:focus-visible { border-color: #ff4d6d; background: #fff5f7; transform: translateY(-2px); }
+.match-opts a span { font-size: 1.15rem; }
+.match-foot { margin: 12px 0 0; font-size: 0.8rem; color: var(--text-soft); }
+@media (prefers-reduced-motion: reduce) { .match-opts a { transition: none; } }
+
+/* Brand page: "360° view" button under "Book a test drive" */
+.model-card .model-360 { margin-top: 8px; width: 100%; justify-content: center; }

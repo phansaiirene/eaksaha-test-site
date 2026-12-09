@@ -373,7 +373,7 @@ const brands = {
     // ⚠ Price NOT confirmed on an official site (autolifethailand.tv, April 2026)
     models: [
       { name: "CHERY Q", image: "images/models/chery/chery-q.webp", imageFit: "cover", type: "EV hatchback · รถไฟฟ้า", tagline: "รถไฟฟ้าคันเล็ก ดีไซน์น่ารัก สำหรับชีวิตในเมือง", fuel: "EV", seats: 5, versions: startingPrice(469900), promo: "" },
-      { name: "V23", image: "images/models/chery/v23.webp", imageFit: "cover", type: "EV SUV · SUV ไฟฟ้า", tagline: "SUV ไฟฟ้าทรงกล่อง สไตล์เรโทร วิ่งไกลสุด 430 กม. (NEDC)", fuel: "EV", seats: 5, versions: startingPrice(699900), promo: "" },
+      { name: "V23", image: "images/models/chery/v23.webp", imageFit: "cover", type: "EV SUV · SUV ไฟฟ้า", tagline: "SUV ไฟฟ้าทรงกล่อง สไตล์เรโทร วิ่งไกลสุด 430 กม. (NEDC)", fuel: "EV", seats: 4, versions: startingPrice(699900), promo: "" },
       { name: "TIGGO 8 CSH", image: "images/models/chery/tiggo-8-csh.webp", imageFit: "cover", type: "SUV · 7 ที่นั่ง", tagline: "SUV ปลั๊กอินไฮบริด 7 ที่นั่ง สำหรับครอบครัวใหญ่", fuel: "PHEV", seats: 7, versions: startingPrice(949000), promo: "" }
     ]
   }

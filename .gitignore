@@ -6,3 +6,6 @@ _tmpcheck/
 
 # Local screenshots taken while working on the site
 screenshots/
+
+# a separate copy of this project kept inside the folder
+/eaksaha-test-site/

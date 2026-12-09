@@ -1,0 +1,51 @@
+/* =====================================================================
+   360° SHOWROOM (view360.html)
+   ===================================================================== */
+.v3-main { padding: 28px 16px 56px; }
+.v3-app { max-width: 1000px; margin: 0 auto; }
+.v3-head { text-align: center; margin-bottom: 14px; }
+.v3-eyebrow { color: var(--blue); font-weight: 700; font-size: .85rem; margin: 0 0 4px; letter-spacing: .03em; }
+.v3-head h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); margin: 0 0 6px; }
+.v3-sub { color: var(--text-soft); margin: 0; }
+.v3-demo, .v3-note { background: #fff7e6; border: 1px solid #f4d9a3; color: #7a5410; border-radius: 14px; padding: 10px 14px; font-size: .9rem; margin: 0 auto 14px; max-width: 720px; text-align: center; }
+.v3-demo b { margin-right: 6px; }
+.v3-tabs, .v3-scenes { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.v3-tabs button, .v3-scenes button {
+  border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 10px 22px; font: inherit; font-weight: 700; cursor: pointer; min-height: 44px;
+}
+.v3-tabs button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.v3-scenes button { padding: 8px 16px; font-size: .9rem; min-height: 40px; }
+.v3-scenes button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+.v3-stage { background: #fff; border-radius: 26px; box-shadow: var(--card-shadow); padding: 12px; margin-bottom: 18px; }
+.v3-spin { position: relative; border-radius: 18px; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; background: #f5f8fc; }
+.v3-spin.dragging { cursor: grabbing; }
+.v3-spin:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.v3-spin img { display: block; width: 100%; aspect-ratio: 12 / 7; object-fit: cover; pointer-events: none; }
+.v3-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgba(15, 27, 51, .78); color: #fff; font-size: .85rem; font-weight: 600; border-radius: 999px; padding: 6px 14px; pointer-events: none; white-space: nowrap; }
+.v3-spin.dragging .v3-hint { opacity: 0; }
+.v3-controls { display: flex; align-items: center; gap: 12px; padding: 12px 6px 4px; }
+.v3-controls input { flex: 1; accent-color: var(--blue); height: 32px; }
+.v3-round { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 1.5rem; line-height: 1; color: var(--ink); cursor: pointer; flex: 0 0 auto; }
+.v3-round:hover { border-color: var(--ink); }
+.v3-pano { width: 100%; height: min(62vh, 560px); min-height: 320px; border-radius: 18px; overflow: hidden; background: #0f1b33; }
+.v3-tip { text-align: center; color: var(--text-soft); font-size: .85rem; margin: 10px 0 2px; }
+.v3-features { margin-bottom: 18px; }
+.v3-features h2, .v3-more h2 { font-size: 1.25rem; text-align: center; margin: 0 0 10px; }
+.v3-features ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 8px; }
+.v3-features button { width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: 12px 14px; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; min-height: 48px; }
+.v3-features button:hover { border-color: var(--blue); }
+.v3-features button span { color: var(--blue); font-size: 1.2rem; }
+.v3-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 6px 0 24px; }
+.v3-more div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.v3-more a { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 16px; color: var(--ink); font-weight: 600; text-decoration: none; }
+/* Pannellum info points in the site colours */
+.v3-pano .pnlm-hotspot-base.pnlm-info { background-color: var(--blue); border-radius: 50%; box-shadow: 0 0 0 6px rgba(47, 111, 224, .3); }
+.v3-pano .pnlm-tooltip span { font-family: inherit; font-size: .85rem; max-width: 240px; width: max-content; white-space: normal; border-radius: 10px; }
+@media (max-width: 560px) {
+  .v3-main { padding-top: 16px; }
+  .v3-stage { padding: 8px; border-radius: 20px; }
+  .v3-pano { height: 56vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v3-hint { transition: none; }
+}

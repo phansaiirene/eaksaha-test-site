@@ -103,6 +103,8 @@ function modelCardHtml(model) {
         promoHtml +
         '<a class="btn btn-primary model-cta" href="' + TEST_DRIVE_LINK + '&model=' + encodeURIComponent(model.name) + '">' +
           "Book a test drive · จองทดลองขับ</a>" +
+        (typeof showroom360 !== "undefined" && showroom360[brandKey + "|" + model.name]
+          ? '<a class="btn btn-outline model-360" href="view360.html?b=' + encodeURIComponent(brandKey) + "&m=" + encodeURIComponent(model.name) + '">360° view · ชมรอบคัน 360°</a>' : "") +
       "</div>" +
     "</article>"
   );
